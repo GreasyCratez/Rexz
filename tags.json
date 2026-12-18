@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "rexz",
+  "kind": "effect",
+  "style": "modulation",
+  "family": "Mod",
+  "tags": [
+    "tremolo", "panner", "phaser", "flanger", "filter", "tempo-sync", "polyrhythm", "circuit-bent"
+  ],
+  "clap": [
+    "audio-effect", "tremolo", "phaser", "flanger", "chorus", "filter", "stereo"
+  ],
+  "vst3": "Fx|Modulation"
+}

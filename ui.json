@@ -1,0 +1,9 @@
+{
+  "kit": "mpc-red",
+  "pages": [
+    { "name": "REX", "controls": [
+      { "param": "Mod Depth", "widget": "knob" }, { "param": "Trem Depth", "widget": "knob" },
+      { "param": "Pan Depth", "widget": "knob" }, { "param": "Filter Depth", "widget": "knob" } ] }
+  ],
+  "style": { "background": "ff14204a", "accent": "ffd8b45a", "text": "ffffffff", "muted": "ff6a6a6c" }
+}

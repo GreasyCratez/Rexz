@@ -1,0 +1,29 @@
+{
+  "name": "Rexz",
+  "manufacturer": "GreasyCratez",
+  "version": "0.1.1",
+  "sdk-version": "1.2",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "Rexz",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "REXZ",
+  "knobs": [
+    { "parameter": 5, "label": "Mod" },
+    { "parameter": 6, "label": "Feedbk" },
+    { "parameter": 10, "label": "Trem" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 13, "label": "Pan" },
+    { "parameter": 17, "label": "Filter" },
+    { "parameter": 0, "label": "Volume" }
+  ],
+  "file32": "VST/rexz-arm32.so",
+  "file64": "VST/rexz-arm64.so",
+  "description": "A polyrhythmic modulator: four modulation sections (vibrato, flanger, chorus or phaser; tremolo; auto-pan; a low, high or band pass filter) locked to the MPC's tempo, each with its own note division from whole notes to sixteenths, triplets and dotted notes, and its own LFO shape, so they lock into cross-rhythms. Tap tempo, an expression warp, per-section offsets, mono or stereo out, 30 programs and a BENT page of circuit bends.",
+  "author": "GreasyCratez",
+  "url": "",
+  "license": "MIT"
+}
