@@ -79,7 +79,7 @@ Enhancements (Beta) -> Custom Plug-In Support), installed through the microSD ca
 
 ## Status
 
-0.1.1 is the first public release. **It has not been run on an MPC yet**: it is built and tested on a computer only
+0.1.1 is the first public release. It is tested on the MPC Key 61 (MPC OS 3.11.0.12, see `tested.json`), and built and tested on a computer
 (DSP tests, stress test, host sim, level and wet checks: 0 FAIL; 4 WARN are momentary peaks of slow phaser / trem
 sweeps, long-term at or under the input). Expect a few percent of an MPC core (about 1 % of one PC core with all four
 sections running). If you try it, please tell us how it goes (see Contact).
@@ -104,4 +104,3 @@ MIT, see [LICENSE](LICENSE). All DSP is original. The skin uses Barlow Semi Cond
 
 * **0.1.1** (2026-12-18): First release: four tempo-locked modulation sections (MOD, TREM, PAN, FILTER) with their own
   divisions and shapes, tap tempo, expression warp, 30 programs, BENT page, 3D pedal face with the Greasy.wtf logo.
-  Not yet run on an MPC.
