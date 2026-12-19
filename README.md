@@ -1,5 +1,7 @@
 # Rexz
 
+![Rexz](docs/screenshots/rexz.png)
+
 A **polyrhythmic modulator** for Akai MPC standalones, by GreasyCratez. Four modulation sections run on one tempo,
 each with its own note division and LFO shape, so they lock into cross-rhythms: a phaser on the whole note, a tremolo
 on the quarter, an auto-pan on the dotted quarter and a filter on the eighth triplet, all landing together on the bar.
