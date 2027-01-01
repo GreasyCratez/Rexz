@@ -21,6 +21,9 @@ The CONTROL DECK on the right holds the Q-Link columns (vertical, the house rule
   BENT (F3)  tools/bent_board.py + tools/bent_spec.py (the family's shared board)
 No maker name, logo, product name or copied artwork anywhere.
 
+0.1.2: REX and MORE lie on the butcher-block desk (tools/chassis/desk.png, tools/desk_wood.py) with wood showing
+round the deck; the pedal is at 95 %. BENT is untouched.
+
 Usage:  make_skin.py <build/params.json> <out skins dir> [--preview <dir>]
 """
 
@@ -200,7 +203,18 @@ with open(os.path.join(CHASSIS, "anchors.json"), encoding="utf-8") as _f:
     ANCH = json.load(_f)
 
 # the deck
-PX, PY, PW, PH = 616, 8, 656, 612
+MARGIN = 26                    # wood showing round the deck
+GAP = 22                       # wood between the pedal and the deck
+
+
+def _pedal_right():
+    """The pedal's right-most solid pixel on the screen, read off the plate."""
+    a = np.asarray(Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA"))[..., 3]
+    return int(np.where((a > 200).any(axis=0))[0].max())
+
+
+PX, PY = _pedal_right() + GAP, MARGIN
+PW, PH = W - MARGIN - PX, HT - 2 * MARGIN
 DX0, DX1 = PX + 14, PX + PW - 14
 QPAD = 6
 VAL_H = 28
@@ -640,11 +654,11 @@ PAGES = [("REX", 0, 0, "REX"), ("MORE", 1, 0, "MORE")]
 def geometry(key):
     """Cell width, column x list, row tops, cell height, knob size, name y, value y (all relative to the cell)."""
     cols = PAGE_COLS[key]
-    cw, pitch = 140, 154
+    cw, pitch = 136, 149
     x0 = DX0 + (DX1 - DX0 - (pitch * 3 + cw)) // 2
     if key == "MORE":
-        return cw, [x0 + i * pitch for i in range(len(cols))], (58, 176, 294, 412), 114, 58, 72, 84
-    return cw, [x0 + i * pitch for i in range(len(cols))], (60, 190, 320, 450), 122, 58, 74, 88
+        return cw, [x0 + i * pitch for i in range(len(cols))], tuple(MARGIN + 46 + 113 * i for i in range(4)), 110, 58, 70, 82
+    return cw, [x0 + i * pitch for i in range(len(cols))], tuple(MARGIN + 47 + 126 * i for i in range(4)), 117, 58, 74, 88
 
 
 def slug(p):
@@ -661,7 +675,7 @@ def deck_widgets(key):
                            kx=(cw - ks) // 2, ky=2, strip="knob_deck_%d.png" % ks, page=key))
     if key == "MORE":
         for i, (p, word) in enumerate((("Tap", "TAP"), ("Sync", "SYNC"))):
-            wg.append(dict(param=p, x=xs[i], y=552, cw=cw, ch=50, col=-1, kind="button", tag="keybig",
+            wg.append(dict(param=p, x=xs[i], y=PY + PH - 68, cw=cw, ch=48, col=-1, kind="button", tag="keybig",
                            on="keybig_%s.png" % word.lower(), off="keybig_%s.png" % word.lower(), word=word, page=key))
     return wg
 
@@ -694,7 +708,7 @@ def face_widgets():
             wg.append(dict(kind="radio", param=p, x=bx, y=by, cw=bw, ch=bh, idx=idx, n=len(names), img="clear_%dx%d.png" % (bw, bh)))
     for k, p in PICKS.items():
         x, y, _, _ = lens(k, "buttons")
-        bx, by, bw, bh = touch_box(x, y, 48, 48)
+        bx, by, bw, bh = touch_box(x, y - (3 if k == "Select" else 0), 48, 48)    # clear of the TREM division knob
         wg.append(dict(kind="row", param=p, x=bx, y=by, cw=bw, ch=bh, strip="pick_48.png", frames=2, tag=k))
     for k, p in RINV.items():
         x, y, r, _ = lens(k, "buttons")
@@ -715,16 +729,31 @@ def face_widgets():
 # ------------------------------------------------------------------------------------------------------------------
 # The pages
 # ------------------------------------------------------------------------------------------------------------------
+def desk():
+    """Behind everything: the butcher-block desk, lit like the pedal (render_pedal.py --desk)."""
+    im = Image.open(os.path.join(CHASSIS, "desk.png")).convert("RGBA")
+    if im.size != (W, HT):
+        raise ValueError("tools/chassis/desk.png must be %dx%d" % (W, HT))
+    return im
+
+
+def lay_panel(im, pan, x, y):
+    """Lay the deck on the desk: a tight contact shadow and a wider soft one, thrown right and down like the pedal's."""
+    a = pan.getchannel("A")
+    for dx, dy, blur, alpha in ((2, 3, 2.5, 150), (7, 10, 13, 115)):
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        sh.paste((18, 10, 4, alpha), (x + dx, y + dy), a)
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+    im.alpha_composite(pan, (x, y))
+
+
 def draw_page(key):
     plate = Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA")
     if plate.size != (W, HT):
         raise ValueError("tools/chassis/pedal.png must be %dx%d" % (W, HT))
-    im = plate.copy()
-    panel = deck_panel(PW, PH)
-    sh = Image.new("RGBA", (W, HT), (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 190), (PX - 5, PY + 7), panel.getchannel("A"))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
-    im.alpha_composite(panel, (PX, PY))
+    im = desk()
+    im.alpha_composite(plate)                    # before the deck: its shadow must not dim the deck's labels
+    lay_panel(im, deck_panel(PW, PH), PX, PY)
     sc = screw(14)
     for sx, sy in ((PX + 20, PY + 20), (PX + PW - 20, PY + 20), (PX + 20, PY + PH - 20), (PX + PW - 20, PY + PH - 20)):
         im.alpha_composite(sc, (sx - 7, sy - 7))
@@ -738,11 +767,11 @@ def draw_page(key):
             p.text((wd["x"] + wd["cw"] / 2, wd["y"] + wd["name_y"]), nm, 16 if len(nm) < 10 else 14, INK, track=1.4, path=FONT_ARCHIVO)
     cw, xs, rows, ch, ks, name_y, val_y = geometry(key)
     for c, (title, col, _) in enumerate(PAGE_COLS[key]):
-        p.text((xs[c] + cw / 2, 38), title, 17, col, track=2.2, path=FONT_SEMI)
+        p.text((xs[c] + cw / 2, PY + 27), title, 17, col, track=2.2, path=FONT_SEMI)
     if key == "MORE":
-        p.text((xs[2] + 4, 561), "ADDED BY GREASYCRATEZ:", 16, GOLD_HI, track=1.2, anchor="lm", path=FONT_SEMI)
-        p.text((xs[2] + 4, 581), "OFFSET, MIX, SMOOTH and LOW", 15, INK_DIM, track=0.6, anchor="lm", path=FONT_MED)
-        p.text((xs[2] + 4, 597), "are not on the real pedal", 15, INK_DIM, track=0.6, anchor="lm", path=FONT_MED)
+        p.text((xs[2] + 4, PY + PH - 57), "ADDED BY GREASYCRATEZ:", 16, GOLD_HI, track=1.2, anchor="lm", path=FONT_SEMI)
+        p.text((xs[2] + 4, PY + PH - 41), "OFFSET, MIX, SMOOTH and LOW", 15, INK_DIM, track=0.6, anchor="lm", path=FONT_MED)
+        p.text((xs[2] + 4, PY + PH - 26), "are not on the real pedal", 15, INK_DIM, track=0.6, anchor="lm", path=FONT_MED)
     im.alpha_composite(p.flat())
     return im
 
@@ -869,13 +898,13 @@ def column_rects(deck):
 def build_tui():
     cell_defs = {}
     bgc = "ff0a1230"
-    tabs = []
+    tabs = []          # the deck pages fall back to the desk's brown, not bgc, while the image loads
     fw = face_widgets()
     for name, fk, sub, key in PAGES:
         deck = deck_widgets(key)
         ch = children_for(fw + deck, cell_defs)
         tabs.append(obj(("version", 1), ("tabName", name), ("fnKeyIndex", fk), ("fnKeySubIndex", sub),
-                        ("componentDefinition", component_definition([], ch, bgc, bg_image="bg_%s.png" % key.lower())),
+                        ("componentDefinition", component_definition([], ch, "ff5e4330", bg_image="bg_%s.png" % key.lower())),
                         ("qlinkBoundsData", column_rects(deck))))
     defs = list(cell_defs.items())
     defs.append(("knob overlay", overlay_component("KnobOverlay", knob_overlay_data(False), bgc)))

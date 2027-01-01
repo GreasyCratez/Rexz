@@ -105,5 +105,6 @@ MIT, see [LICENSE](LICENSE). All DSP is original. The skin uses Barlow Semi Cond
 
 ## Changes
 
+* **0.1.2** (2027-01-01): Skin only: the pedal and its control deck now lie on a butcher-block desk.
 * **0.1.1** (2026-12-18): First release: four tempo-locked modulation sections (MOD, TREM, PAN, FILTER) with their own
   divisions and shapes, tap tempo, expression warp, 30 programs, BENT page, 3D pedal face with the Greasy.wtf logo.

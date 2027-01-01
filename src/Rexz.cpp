@@ -229,7 +229,7 @@ private:
         i.name = "Rexz";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('R', 'e', 'x', 'z');   // == "uid" in plugin.json
-        i.version = 1001;                               // 0.1.1
+        i.version = 1002;                               // 0.1.2
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
